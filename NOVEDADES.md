@@ -4,9 +4,9 @@
      ventana de «Hay una versión nueva» de la app (las 6 primeras líneas que empiezan por «- »). -->
 
 ## Novedades
-- Rastrea cada web como un buscador y ordena los problemas por prioridad, con por qué importan y cómo se arreglan.
-- La IA escribe el title, la meta description y los datos estructurados de las páginas que elijas, listos para copiar o exportar.
-- Fichas de cliente (sector, público, tono, términos a evitar y contexto) para que la IA escriba con la voz de cada cliente.
-- Anota mientras auditas: marca varias URLs, pulsa «Anotar» y añade con un clic los problemas que comparten.
-- Informes para clientes con tu marca en PDF, HTML, PowerPoint y Excel.
-- El SEO local solo se revisa si lo activas o rellenas los datos del negocio.
+- Avisos más fiables: detecta el H1 dentro de plantillas como HubSpot o Elementor y compara el contenido real para el duplicado.
+- Las URLs con tildes ya no se rastrean dos veces ni dan avisos falsos de canonical.
+- Los errores 5xx puntuales se vuelven a comprobar al final del rastreo antes de marcarlos.
+- Cada aviso y cada pestaña enlazan a su guía en letscrawlit.com, en el idioma de la app.
+- Si una web bloquea el rastreo, la app explica por qué y qué probar.
+- Una pequeña sorpresa por Navidad, que se quita con un clic.
