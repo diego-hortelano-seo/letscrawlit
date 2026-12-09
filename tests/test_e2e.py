@@ -28,13 +28,14 @@ def build_site(base, ext):
                          + f"<url><loc>{base}/about</loc><image:image><image:loc>{base}/galeria-1024x683.jpg</image:loc>"
                            "</image:image></url></urlset>", {}),
         "/galeria-1024x683.jpg": (200, "image/jpeg", "jpg", {}),
+        "/flaky": (200, "text/html", _html("Página que falla una sola vez", "<h1>Inestable</h1>" + LONG), {"X-Fail-Once": "1"}),
         "/slow": (200, "text/html", _html("Página lenta solo la primera vez", "<h1>Lenta</h1>" + LONG), {"X-Slow-Once": "1"}),
         "/": (200, "text/html", _html("Inicio del sitio de pruebas",
               "<h1>Inicio</h1><a href='/about'>Sobre</a><a href='/old'>Antigua</a><a href='/missing'>Rota</a>"
               "<a href='/private/secret'>Privada</a><a href='/dup1'>D1</a><a href='/dup2'>D2</a>"
               "<a href='/nf' rel='nofollow'>NF</a><a href='/noindex'>NI</a><img src='/logo.png'>"
               f"<a href='{ext}/ok'>Externo bien</a><a href='{ext}/gone'>Externo roto</a>"
-              "<a href='/refresh'>Refresco</a><a href='/socio' rel='sponsored'>Socio</a><a href='/slow'>Lenta</a>" + LONG,
+              "<a href='/refresh'>Refresco</a><a href='/socio' rel='sponsored'>Socio</a><a href='/slow'>Lenta</a><a href='/flaky'>Inestable</a>" + LONG,
               f"<link rel='canonical' href='{base}/'>"
               "<script type='application/ld+json'>{\"@type\":\"LocalBusiness\"}</script>"), {}),
         "/about": (200, "text/html", _html("Sobre nosotros en el sitio", "<h1>Sobre</h1><a href='/'>Inicio</a>" + LONG,
@@ -63,6 +64,8 @@ def serve(routes, hits, agents=None):
             status, ctype, body, headers = routes.get(self.path, (404, "text/html", "<h1>404</h1>", {}))
             if headers.get("X-Slow-Once") and sum(1 for _, p in hits if p == self.path) == 1:
                 time.sleep(1.3)  # simulates crawl-time noise: only the first request is slow
+            if headers.get("X-Fail-Once") and sum(1 for m, p in hits if p == self.path and m == "GET") == 1:
+                status, body, headers = 502, "<h1>Bad gateway</h1>", {}  # a one-off server error
             data = body.encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", f"{ctype}; charset=utf-8")
@@ -118,8 +121,9 @@ def wait_done(client, crawl_url):
     raise AssertionError("crawl did not finish")
 
 
-def test_happy_path(site):
+def test_happy_path(site, monkeypatch):
     base, ext, hits, ext_hits = site
+    monkeypatch.setattr("app.crawler.RETRY_5XX_WAIT", 0)
     from app.main import app
 
     with TestClient(app) as client:
@@ -217,6 +221,10 @@ def test_happy_path(site):
         assert base + "/galeria-1024x683.jpg" not in urls and ("GET", "/galeria-1024x683.jpg") not in hits
         slow = urls[base + "/slow"]
         assert slow["response_ms"] < 1000 and slow["extra"]["response_ms_first"] >= 1000
+        # a one-off 502 is asked again at the end: the good answer is kept and it is not a server error
+        assert len([p for m, p in hits if p == "/flaky" and m == "GET"]) >= 2
+        assert urls[base + "/flaky"]["status_code"] == 200
+        assert base + "/flaky" not in {i["url"] for i in _db.load_issues(crawl_id) if i["code"] == "server_error"}
         pages_csv = client.get(f"{crawl_url}/export/pages.csv").text
         assert "self_links" in pages_csv.splitlines()[0] and "words_total" in pages_csv.splitlines()[0]
 
@@ -442,7 +450,7 @@ def test_crawl_configuration(site):
         assert "/dup1" not in paths and "/dup2" not in paths      # excluded
         assert "/about" not in paths                               # custom robots.txt (stricter)
         assert ("HEAD", "/logo.png") in hits                       # resource check
-        assert all("Googlebot" in (ua or "") and lang == "es-ES" for ua, lang in AGENTS)
+        assert all("Googlebot" in (ua or "") and lang == "es-ES" for ua, lang in AGENTS)  # own header replaces the default
         grid = client.get(f"{crawl_url}/grid?tab=codes&f=blocked", headers={"HX-Request": "true"}).text
         assert base + "/about" in grid
         grid = client.get(f"{crawl_url}/grid?tab=search&f=s0", headers={"HX-Request": "true"}).text

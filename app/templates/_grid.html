@@ -59,7 +59,7 @@
       <option value="">Todas</option>
       {% for key, label, _ in tab.filters %}<option value="{{ key }}" {% if key == f %}selected{% endif %}>{{ label }}</option>{% endfor %}
     </select>
-    {% set th = tab_help(tab.key) %}{% if th %}<span class="qhelp qtab" tabindex="0" role="button" aria-label="¿Qué muestra esta pestaña?" data-h1="Qué muestra" data-h2="Por qué importa" data-why="{{ th.why }}" data-fix="{{ th.fix }}">?</span>{% endif %}
+    {% set th = tab_help(tab.key) %}{% if th %}<span class="qhelp qtab" tabindex="0" role="button" aria-label="¿Qué muestra esta pestaña?" data-h1="Qué muestra" data-h2="Por qué importa" data-why="{{ th.why }}" data-fix="{{ th.fix }}"{% set tg = tab_guide(tab.key) %}{% if tg %} data-guide="{{ tg }}" data-label="Leer la guía completa"{% endif %}>?</span>{% endif %}
     {% if fhelp %}<span class="qhelp" tabindex="0" role="button" aria-label="¿Qué significa este filtro?" data-why="{{ fhelp.why }}" data-fix="{{ fhelp.fix }}">?</span>{% endif %}
     <input type="search" name="q" value="{{ q }}" placeholder="Buscar en {{ tab.columns[0][1]|lower }}…" aria-label="Buscar">
     <noscript><button class="mini" type="submit">Filtrar</button></noscript>

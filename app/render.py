@@ -15,15 +15,19 @@ _EXTRACT_JS = """
   const contentText = () => {
     const mains = [...document.querySelectorAll('main, [role="main"]')];
     if (mains.length) return mains.map(m => m.innerText).join('\\n');
-    const arts = [...document.querySelectorAll('article')];
-    if (arts.length) return arts.map(a => a.innerText).join('\\n');
     if (!document.body) return '';
+    // <article> only when it holds most of the text (same rule as the HTML extractor): teaser cards are not the page
+    const frame = 'nav, footer, aside, [role="navigation"], [role="contentinfo"], [role="complementary"], [role="dialog"]';
+    const arts = [...document.querySelectorAll('article')].filter(a => !(a.parentElement && a.parentElement.closest(frame)));
+    const artText = arts.map(a => a.innerText).join('\\n');
     const hidden = [...document.body.querySelectorAll('nav, header, footer, aside, [role="navigation"], [role="banner"], [role="contentinfo"], [role="complementary"]')]
       .filter(el => !el.closest('main, article'));
     const saved = hidden.map(el => [el, el.style.display]);
     hidden.forEach(el => { el.style.display = 'none'; });
     const text = document.body.innerText;
     saved.forEach(([el, d]) => { el.style.display = d; });
+    const words = (t) => (t.match(/\\S+/g) || []).length;
+    if (artText && words(artText) >= 0.5 * words(text)) return artText;
     return text;
   };
   return {

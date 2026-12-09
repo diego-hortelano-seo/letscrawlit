@@ -8,7 +8,8 @@
     bosque: {label: 'Bosque', main: '#14321f', accent: '#4ade80', second: '#facc15'},
     atardecer: {label: 'Atardecer', main: '#3b1d14', accent: '#fb923c', second: '#f472b6'},
     grafito: {label: 'Grafito', main: '#1f2937', accent: '#60a5fa', second: '#e5e7eb'},
-    cereza: {label: 'Cereza', main: '#3f0d1d', accent: '#fb7185', second: '#fde68a'}
+    cereza: {label: 'Cereza', main: '#3f0d1d', accent: '#fb7185', second: '#fde68a'},
+    navidad: {label: 'Navidad', main: '#0f3d2e', accent: '#ef4444', second: '#fbbf24'}
   };
 
   function load() {
@@ -24,6 +25,19 @@
     });
     var L = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
     return (L + 0.05) / 0.05 > 1.05 / (L + 0.05) ? '#111111' : '#ffffff';
+  }
+
+  // Christmas: from 1 December to 6 January the bug wears a hat and a light snow falls, unless switched off.
+  function season() { var d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6); }
+  var XKEY = 'letscrawl.xmas';  // 'off' when switched off with the «Navidad» button
+  function xmasOn() { try { return season() && localStorage.getItem(XKEY) !== 'off'; } catch (e) { return season(); } }
+  function setXmas() {
+    var on = xmasOn(), root = document.documentElement;
+    if (on) root.setAttribute('data-xmas', ''); else root.removeAttribute('data-xmas');
+    snow(on);
+    document.querySelectorAll('[data-xmas-toggle]').forEach(function (b) {
+      b.hidden = !season(); b.setAttribute('aria-pressed', String(on));
+    });
   }
 
   function apply(t) {
@@ -49,7 +63,45 @@
     if (meta) meta.setAttribute('content', main && t.preset !== 'letscrawl' ? main : '#331942');
   }
 
+  var flakes = null, canvas = null, raf = 0;
+  function snow(on) {
+    if (!document.body) { document.addEventListener('DOMContentLoaded', function () { setXmas(); }, {once: true}); return; }
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) on = false;
+    if (!on) { if (canvas) { cancelAnimationFrame(raf); canvas.remove(); canvas = null; } return; }
+    if (canvas) return;
+    canvas = document.createElement('canvas'); canvas.className = 'xmas-snow'; canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(canvas);
+    var ctx = canvas.getContext('2d'), w = 0, h = 0, last = 0;
+    function size() {
+      var r = window.devicePixelRatio || 1; w = innerWidth; h = innerHeight;
+      canvas.width = w * r; canvas.height = h * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+    }
+    size(); window.addEventListener('resize', size);
+    if (!flakes) flakes = Array.from({length: Math.min(70, Math.round(innerWidth / 22))}, function () {
+      return {x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 1 + Math.random() * 2.2,
+              v: 12 + Math.random() * 28, a: Math.random() * 6.28, o: .35 + Math.random() * .45};
+    });
+    function light() {
+      var m = document.documentElement.getAttribute('data-theme');
+      return m === 'light' || (!m && window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches);
+    }
+    function frame(ts) {
+      if (!canvas) return;
+      var dt = Math.min(.05, (ts - (last || ts)) / 1000); last = ts;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = light() ? '#8fa6bd' : '#ffffff';
+      flakes.forEach(function (f) {
+        f.y += f.v * dt; f.a += dt * .8; f.x += Math.sin(f.a) * 12 * dt;
+        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+        ctx.globalAlpha = f.o; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.29); ctx.fill();
+      });
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+  }
+
   apply(load());  // runs in <head>, before the page is painted
+  setXmas();
 
   function sync(panel, t) {
     panel.querySelectorAll('[data-mode]').forEach(function (b) {
@@ -149,12 +201,19 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     panels().forEach(build);
+    document.querySelectorAll('[data-xmas-toggle]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        try { if (xmasOn()) localStorage.setItem(XKEY, 'off'); else localStorage.removeItem(XKEY); } catch (e) {}
+        setXmas();
+      });
+    });
     refresh(false);
     var menu = document.querySelector('.theme-menu');
     if (menu) document.addEventListener('click', function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
   });
   // other open tabs follow the change
   window.addEventListener('storage', function (e) {
+    if (e.key === XKEY) { setXmas(); return; }
     if (e.key !== KEY) return;
     var keep = dirty();
     saved = load();

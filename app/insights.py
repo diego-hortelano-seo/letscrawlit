@@ -46,7 +46,9 @@ def spelling_vocab(pages: list[dict]) -> set[str]:
 def health(pages: list[dict], issues: list[dict], links: list[dict], start_url: str) -> dict:
     """Health score 0-100 (share of URLs free of problems, weighted by severity) and a prioritised action list.
     Priority = severity weight x (affected URLs, boosted by how important those URLs are)."""
-    page_urls = {p["url"] for p in pages}
+    # Redirects are not pages: counting them (tracking links of buttons, old addresses…) made «N of M pages are fine»
+    # compare against far more «pages» than the site has.
+    page_urls = {p["url"] for p in pages if not 300 <= (p.get("status_code") or 0) < 400} or {p["url"] for p in pages}
     n = max(1, len(page_urls))
     inlinks = defaultdict(int)
     for l in links:

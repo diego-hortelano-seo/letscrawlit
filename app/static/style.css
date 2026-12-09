@@ -1275,3 +1275,24 @@ main.man-short .man-body { margin: 0 auto; }
 .upd-note span { flex: 1 1 auto; }
 .upd-note .btn, .upd-note button { height: var(--h-ctl-sm); padding: 0 12px; display: inline-flex; align-items: center; }
 
+
+/* Christmas (1 Dec - 6 Jan, can be switched off in the colours menu): hat on the bug and a light snow */
+.xmas-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; }
+html[data-xmas] a.brand, html[data-xmas] .ub-brand { position: relative; }
+html[data-xmas] a.brand::after, html[data-xmas] .ub-brand::after { content: ""; position: absolute; left: 2px; top: -4px; width: 19px; height: 15px;
+  background: url(/static/gorro.svg) no-repeat center / contain; transform: rotate(-14deg); pointer-events: none; }
+/* link from a warning or a tab help to its guide on letscrawlit.com */
+.guide-link { font-weight: 600; }
+.qtip .guide-link { color: var(--link, var(--accent)); }
+
+/* «Navidad» switch next to the language menu */
+header.top .xmas-toggle { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border: 0; border-radius: var(--r);
+  background: none; color: var(--header-text); font: inherit; font-size: var(--fs-md); font-weight: 500; cursor: pointer; }
+header.top .xmas-toggle:hover { background: color-mix(in srgb, var(--header-text) 12%, transparent); }
+.menubar .xmas-toggle { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+.xmas-toggle[hidden] { display: none !important; }
+.xmas-toggle::before { content: ""; width: 24px; height: 13px; border-radius: 7px; flex: none; background: color-mix(in srgb, currentColor 30%, transparent);
+  background-image: radial-gradient(circle at 6.5px 50%, #fff 4.5px, transparent 5px); transition: background .15s; }
+.xmas-toggle[aria-pressed="true"]::before { background-color: #e5383b; background-image: radial-gradient(circle at 17.5px 50%, #fff 4.5px, transparent 5px); }
+/* while the «Navidad» switch is shown, the byline gives up its space in the menu bar sooner */
+@media (max-width: 1560px) { .menubar:has(.xmas-toggle:not([hidden])) .mb-by { display: none; } }

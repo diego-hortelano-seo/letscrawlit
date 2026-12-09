@@ -1315,7 +1315,7 @@ EN.update({"Botón «Pregunta a la IA»": "«Ask the AI» button"})
 
 # Ayuda › Manual de uso (short page; the full guides are on letscrawlit.com)
 EN.update({
-    "Aquí tienes lo básico para empezar. Las guías completas, con tutoriales paso a paso y cada pestaña explicada, estarán en": "Here are the basics to get started. The full guides, with step-by-step tutorials and every tab explained, will be on",
+    "Aquí tienes lo básico para empezar. Las guías completas, con tutoriales paso a paso y cada pestaña explicada, están en": "Here are the basics to get started. The full guides, with step-by-step tutorials and every tab explained, are on",
     "(próximamente).": "(coming soon).",
     "Tu primera auditoría": "Your first audit",
     "Escribe arriba la dirección de la web.": "Type the website address at the top.",
@@ -1453,3 +1453,5 @@ EN.update({
     "El proveedor pide ir más despacio (límite de su plan): sigue solo, una página cada vez.": "The provider asks to slow down (its plan's limit): it carries on by itself, one page at a time.",
     "La respuesta llegó cortada y faltan los datos estructurados: vuelve a generarla.": "The answer arrived cut off and the structured data is missing: generate it again."
 })
+EN.update({"Navidad": "Christmas", "Nieve y gorro navideño hasta el 6 de enero": "Snow and Christmas hat until 6 January"})
+EN.update({"Leer la guía completa en letscrawlit.com": "Read the full guide on letscrawlit.com", "Leer la guía completa": "Read the full guide", "Guías en letscrawlit.com": "Guides on letscrawlit.com"})

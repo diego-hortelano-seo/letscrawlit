@@ -18,6 +18,7 @@
       <div class="body">
         <p><strong>Por qué importa:</strong> {{ g.why }}</p>
         <p><strong>Cómo solucionarlo:</strong> {{ g.remediation }}</p>
+        {% set gu = issue_guide(g.code) %}{% if gu %}<p><a class="guide-link" href="{{ gu }}" target="_blank" rel="noopener">Leer la guía completa en letscrawlit.com</a></p>{% endif %}
         {% if g.clusters %}
         <div class="clusters"><strong>Agrupadas por patrón de URL:</strong>
           {% for c in g.clusters %}<span class="cluster" title="{{ c.examples | join('\n') }}"><code>{{ c.pattern }}</code> {{ c.count }} <span class="muted">({{ c.pct }} %)</span></span>{% endfor %}

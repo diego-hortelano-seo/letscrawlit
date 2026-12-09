@@ -42,21 +42,33 @@ document.addEventListener('htmx:afterSwap', syncSimple);
 
 /* [?] help: one floating box that explains why a problem matters for Google and how to fix it. */
 (function () {
-  var tip = null, owner = null;
+  var tip = null, owner = null, later = null;
   function esc(t) { return String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   function show(el) {
     if (!tip) { tip = document.createElement('div'); tip.className = 'qtip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
     owner = el;
     var h1 = el.dataset.h1 || lcT('Por qué importa'), h2 = el.dataset.h2 || lcT('Cómo se arregla');
     tip.innerHTML = '<b>' + esc(h1) + '</b><p>' + esc(el.dataset.why) + '</p><b>' + esc(h2) + '</b><p>' + esc(el.dataset.fix) + '</p>';
+    if (/^https:\/\/letscrawlit\.com\//.test(el.dataset.guide || '')) {  // the guide on the website, in the interface language
+      var a = document.createElement('a');
+      a.href = el.dataset.guide; a.target = '_blank'; a.rel = 'noopener'; a.className = 'guide-link';
+      a.textContent = el.dataset.label || 'Guía';
+      var p = document.createElement('p'); p.appendChild(a); tip.appendChild(p);
+    }
     tip.style.display = 'block';
     var r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
     var x = Math.min(Math.max(8, r.left - w / 2 + r.width / 2), innerWidth - w - 8);
     var y = r.bottom + 6 + h > innerHeight ? r.top - h - 6 : r.bottom + 6;
     tip.style.left = x + 'px'; tip.style.top = Math.max(8, y) + 'px';
   }
-  function hide() { if (tip) tip.style.display = 'none'; owner = null; }
-  document.addEventListener('mouseover', function (e) { var q = e.target.closest && e.target.closest('.qhelp'); if (q) show(q); else if (owner) hide(); });
+  function hide() { clearTimeout(later); if (tip) tip.style.display = 'none'; owner = null; }
+  // the box stays open while the pointer goes from [?] to it, so its guide link can be clicked
+  document.addEventListener('mouseover', function (e) {
+    var q = e.target.closest && e.target.closest('.qhelp');
+    if (q) { clearTimeout(later); if (q !== owner) show(q); return; }
+    if (tip && tip.contains(e.target)) { clearTimeout(later); return; }
+    if (owner) { clearTimeout(later); later = setTimeout(hide, 250); }
+  });
   document.addEventListener('focusin', function (e) { if (e.target.classList && e.target.classList.contains('qhelp')) show(e.target); });
   document.addEventListener('focusout', function (e) { if (e.target === owner) hide(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });

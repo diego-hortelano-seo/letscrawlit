@@ -2561,7 +2561,7 @@
   "PDF de dos páginas para un cliente o un jefe": "PDF de duas páginas para um cliente ou um chefe",
   "Descargar lo que ves": "Descarregar o que vê",
   "Botón «Pregunta a la IA»": "Botão «Pergunte à IA»",
-  "Aquí tienes lo básico para empezar. Las guías completas, con tutoriales paso a paso y cada pestaña explicada, estarán en": "Aqui tem o essencial para começar. Os guias completos, com tutoriais passo a passo e cada separador explicado, estarão em",
+  "Aquí tienes lo básico para empezar. Las guías completas, con tutoriales paso a paso y cada pestaña explicada, están en": "Aqui tem o essencial para começar. Os guias completos, com tutoriais passo a passo e cada separador explicado, estão em",
   "(próximamente).": "(em breve).",
   "Tu primera auditoría": "A sua primeira auditoria",
   "Escribe arriba la dirección de la web.": "Escreva em cima o endereço do site.",
@@ -2672,7 +2672,12 @@
   "Revisa y exporta.": "Reveja e exporte.",
   "Cada propuesta sale aquí al lado de la actual; haz clic en una fila para copiarla.": "Cada proposta aparece aqui ao lado da atual; clique numa linha para a copiar.",
   "El proveedor pide ir más despacio (límite de su plan): sigue solo, una página cada vez.": "O fornecedor pede para ir mais devagar (limite do plano): continua sozinho, uma página de cada vez.",
-  "La respuesta llegó cortada y faltan los datos estructurados: vuelve a generarla.": "A resposta chegou cortada e faltam os dados estruturados: gere-a de novo."
+  "La respuesta llegó cortada y faltan los datos estructurados: vuelve a generarla.": "A resposta chegou cortada e faltam os dados estruturados: gere-a de novo.",
+  "Navidad": "Natal",
+  "Nieve y gorro navideño hasta el 6 de enero": "Neve e gorro de Natal até 6 de janeiro",
+  "Leer la guía completa en letscrawlit.com": "Ler o guia completo em letscrawlit.com",
+  "Leer la guía completa": "Ler o guia completo",
+  "Guías en letscrawlit.com": "Guias em letscrawlit.com"
  },
  "patterns": {
   "^Ordenar por (.+)$": "Ordenar por {t1}",
@@ -2729,6 +2734,8 @@
   "^Por defecto: (\\S+)$": "Padrão: {1}",
   "^Se alcanzó el tope de (\\d+) URLs: hay URLs sin rastrear\\. Los candidatos huérfanos y los duplicados pueden estar incompletos\\.$": "Foi atingido o limite de {1} URLs: há URLs sem rastrear. As possíveis órfãs e os duplicados podem estar incompletos.",
   "^Solo se comprobaron (\\d+) de (\\d+) (.+) \\(tope\\)\\.$": "Só foram verificados {1} de {2} {t3} (limite).",
+  "^Errores de servidor: (\\d+) URL\\(s\\) con error 5xx o sin respuesta se pidieron otra vez al final del rastreo; (\\d+) respondieron bien y se guarda esa respuesta \\(el error era puntual\\)\\.$": "Erros de servidor: {1} URL com erro 5xx ou sem resposta foram pedidos de novo no fim do rastreio; {2} responderam bem e guarda-se essa resposta (o erro era pontual).",
+  "^La página de inicio respondió (\\d+): el servidor rechaza al rastreador\\. Suele ser un cortafuegos o un servicio antibots que bloquea programas que no son un navegador\\. Prueba a añadir la cabecera Accept-Language en las cabeceras HTTP, a bajar la velocidad, a añadir tu IP a la lista blanca del servidor o del CDN, o a activar el renderizado JavaScript\\.$": "A página inicial respondeu {1}: o servidor recusa o rastreador. Costuma ser uma firewall ou um serviço antibots que bloqueia programas que não são um navegador. Experimente adicionar o cabeçalho Accept-Language nos cabeçalhos HTTP, baixar a velocidade, adicionar o seu IP à lista branca do servidor ou da CDN, ou ativar a renderização JavaScript.",
   "^Tiempos de respuesta: (\\d+) URL\\(s\\) de más de (\\d+) ms medidas otras dos veces en solitario; se guarda la mediana de las tres \\(en (\\d+) bajó: la primera era ruido del rastreo\\)\\.$": "Tempos de resposta: {1} URL(s) acima de {2} ms medidas mais duas vezes sozinhas; guarda-se a mediana das três (em {3} caiu: a primeira era ruído do rastreamento).",
   "^Tiempos de respuesta: (\\d+) medición\\(es\\) de más de (\\d+) ms repetidas en solitario; en (\\d+) se conservó la segunda, más rápida \\(la primera era ruido del rastreo\\)\\.$": "Tempos de resposta: {1} medição(ões) acima de {2} ms repetidas sozinhas; em {3} ficou a segunda, mais rápida (a primeira era ruído do rastreamento).",
   "^Renderizado JavaScript activo \\(([^)]+)\\)\\.(?: Scripts de terceros bloqueados: (\\d+) dominios\\.)?(?: Descubrimiento de enlaces por clic: hasta (\\d+) clics por página, sin enviar formularios ni peticiones POST\\.)?$": "Renderização JavaScript ativa ({1}).{2? Scripts de terceiros bloqueados: }{2}{2? domínios.}{3? Descoberta de links por clique: até }{3}{3? cliques por página, sem enviar formulários nem requisições POST.}",

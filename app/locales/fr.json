@@ -2561,7 +2561,7 @@
   "PDF de dos páginas para un cliente o un jefe": "PDF de deux pages pour un client ou un responsable",
   "Descargar lo que ves": "Télécharger ce que vous voyez",
   "Botón «Pregunta a la IA»": "Bouton «Demander à l'IA»",
-  "Aquí tienes lo básico para empezar. Las guías completas, con tutoriales paso a paso y cada pestaña explicada, estarán en": "Voici l'essentiel pour commencer. Les guides complets, avec des tutoriels pas à pas et chaque onglet expliqué, seront sur",
+  "Aquí tienes lo básico para empezar. Las guías completas, con tutoriales paso a paso y cada pestaña explicada, están en": "Voici l'essentiel pour commencer. Les guides complets, avec des tutoriels pas à pas et chaque onglet expliqué, sont sur",
   "(próximamente).": "(bientôt).",
   "Tu primera auditoría": "Votre premier audit",
   "Escribe arriba la dirección de la web.": "Saisissez l'adresse du site en haut.",
@@ -2672,7 +2672,12 @@
   "Revisa y exporta.": "Relisez et exportez.",
   "Cada propuesta sale aquí al lado de la actual; haz clic en una fila para copiarla.": "Chaque proposition apparaît ici à côté de l'actuelle ; cliquez sur une ligne pour la copier.",
   "El proveedor pide ir más despacio (límite de su plan): sigue solo, una página cada vez.": "Le fournisseur demande de ralentir (limite de son forfait) : ça continue tout seul, une page à la fois.",
-  "La respuesta llegó cortada y faltan los datos estructurados: vuelve a generarla.": "La réponse est arrivée coupée et les données structurées manquent : générez-la à nouveau."
+  "La respuesta llegó cortada y faltan los datos estructurados: vuelve a generarla.": "La réponse est arrivée coupée et les données structurées manquent : générez-la à nouveau.",
+  "Navidad": "Noël",
+  "Nieve y gorro navideño hasta el 6 de enero": "Neige et bonnet de Noël jusqu'au 6 janvier",
+  "Leer la guía completa en letscrawlit.com": "Lire le guide complet sur letscrawlit.com",
+  "Leer la guía completa": "Lire le guide complet",
+  "Guías en letscrawlit.com": "Guides sur letscrawlit.com"
  },
  "patterns": {
   "^Ordenar por (.+)$": "Trier par {t1}",
@@ -2729,6 +2734,8 @@
   "^Por defecto: (\\S+)$": "Par défaut : {1}",
   "^Se alcanzó el tope de (\\d+) URLs: hay URLs sin rastrear\\. Los candidatos huérfanos y los duplicados pueden estar incompletos\\.$": "Le plafond de {1} URL a été atteint : des URL n'ont pas été explorées. Les pages orphelines possibles et les doublons peuvent être incomplets.",
   "^Solo se comprobaron (\\d+) de (\\d+) (.+) \\(tope\\)\\.$": "Seules {1} sur {2} {t3} ont été vérifiées (plafond).",
+  "^Errores de servidor: (\\d+) URL\\(s\\) con error 5xx o sin respuesta se pidieron otra vez al final del rastreo; (\\d+) respondieron bien y se guarda esa respuesta \\(el error era puntual\\)\\.$": "Erreurs serveur : {1} URL avec une erreur 5xx ou sans réponse ont été redemandées à la fin de l'exploration ; {2} ont bien répondu et cette réponse est conservée (l'erreur était ponctuelle).",
+  "^La página de inicio respondió (\\d+): el servidor rechaza al rastreador\\. Suele ser un cortafuegos o un servicio antibots que bloquea programas que no son un navegador\\. Prueba a añadir la cabecera Accept-Language en las cabeceras HTTP, a bajar la velocidad, a añadir tu IP a la lista blanca del servidor o del CDN, o a activar el renderizado JavaScript\\.$": "La page d'accueil a répondu {1} : le serveur refuse le robot d'exploration. C'est souvent un pare-feu ou un service anti-bots qui bloque les programmes qui ne sont pas un navigateur. Essayez d'ajouter l'en-tête Accept-Language dans les en-têtes HTTP, de réduire la vitesse, d'ajouter votre IP à la liste blanche du serveur ou du CDN, ou d'activer le rendu JavaScript.",
   "^Tiempos de respuesta: (\\d+) URL\\(s\\) de más de (\\d+) ms medidas otras dos veces en solitario; se guarda la mediana de las tres \\(en (\\d+) bajó: la primera era ruido del rastreo\\)\\.$": "Temps de réponse : {1} URL de plus de {2} ms mesurée(s) deux fois de plus isolément ; on garde la médiane des trois (en baisse pour {3} : la première était du bruit d'exploration).",
   "^Tiempos de respuesta: (\\d+) medición\\(es\\) de más de (\\d+) ms repetidas en solitario; en (\\d+) se conservó la segunda, más rápida \\(la primera era ruido del rastreo\\)\\.$": "Temps de réponse : {1} mesure(s) de plus de {2} ms répétée(s) isolément ; pour {3}, on a gardé la seconde, plus rapide (la première était du bruit d'exploration).",
   "^Renderizado JavaScript activo \\(([^)]+)\\)\\.(?: Scripts de terceros bloqueados: (\\d+) dominios\\.)?(?: Descubrimiento de enlaces por clic: hasta (\\d+) clics por página, sin enviar formularios ni peticiones POST\\.)?$": "Rendu JavaScript actif ({1}).{2? Scripts tiers bloqués : }{2}{2? domaines.}{3? Découverte de liens par clic : jusqu'à }{3}{3? clics par page, sans envoyer de formulaires ni de requêtes POST.}",

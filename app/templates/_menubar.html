@@ -122,6 +122,7 @@
     {{ item('Tu primera auditoría, paso a paso', '/manual#primera') }}
     {{ item('Preguntas frecuentes', '/manual#preguntas') }}
     {{ item('Si algo sale mal', '/manual#si-algo-sale-mal') }}
+    {{ item('Guías en letscrawlit.com', 'https://letscrawlit.com/guias/', target='_blank') }}
     <span class="mb-div" role="separator"></span>
     {{ item('Comentarios y sugerencias', 'https://diegohortelano.com/', target='_blank') }}
     {{ item('Diagnóstico…', act='openDlg', args=['diag-dlg']) }}
@@ -132,6 +133,7 @@
   <button type="button" class="mb-top mb-ai" data-click="openConsult" data-args='[{{ c.id if c else 0 }}]' title="Pregunta a un consultor SEO con IA">Consultor con IA</button>
   <small class="mb-by">by <a href="https://diegohortelano.com/" target="_blank" rel="noopener">Diego Hortelano</a> · <a href="https://www.linkedin.com/in/diego-hortelano-hidalgo/" target="_blank" rel="noopener">LinkedIn</a></small>
   <span class="mb-sep" aria-hidden="true"></span>
+  <button type="button" class="mb-top xmas-toggle" data-xmas-toggle aria-pressed="true" hidden title="Nieve y gorro navideño hasta el 6 de enero">Navidad</button>
   {% include "_lang.html" %}
   <button type="button" class="mb-top" data-click="openDlg" data-args='["theme-dlg"]' title="Colores y modo claro u oscuro">Apariencia</button>
 </nav>

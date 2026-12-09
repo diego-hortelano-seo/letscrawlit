@@ -33,7 +33,7 @@ from .crawlconfig import header_dict
 from .extract import is_nofollow, parse_html, text_stats
 from .render import Renderer, form_login
 from .robots import RobotsMatcher, RobotsRules
-from .urlutil import normalize, origin, site_key
+from .urlutil import normalize, origin, same_url, site_key
 
 MAX_BODY = 5 * 1024 * 1024
 MAX_SITEMAPS = 25
@@ -58,6 +58,7 @@ def looks_like_resource(url: str) -> bool:
     """Images, CSS, JS, fonts, media: they don't count towards the page limit (they are checked with HEAD)."""
     return urlsplit(url).path.lower().endswith(RESOURCE_EXT)
 MAX_RETESTS = 100
+RETRY_5XX_WAIT = 5  # seconds before asking again the pages that gave 5xx
 HTML_TYPES = ("text/html", "application/xhtml+xml")
 SKIP_HEADERS = {"set-cookie", "cookie", "authorization", "proxy-authorization"}
 
@@ -120,7 +121,11 @@ def parse_dns_map(text: str | None) -> dict[str, str]:
 
 
 def build_client(cfg: dict, settings: Settings) -> httpx.AsyncClient:
-    headers = {"Accept": "text/html,application/xhtml+xml,*/*;q=0.8", **header_dict(cfg),
+    # A browser-like Accept: some firewalls answer 403 to a bare one, whatever the user agent. No Accept-Language by
+    # default: sites that redirect by browser language (WPML can) would be audited in another language without
+    # anyone noticing, and Googlebot does not send it either. The user's own «Cabeceras HTTP» replace any of these.
+    headers = {"Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+               "Upgrade-Insecure-Requests": "1", **header_dict(cfg),
                "User-Agent": cfg.get("user_agent") or settings.user_agent}
     verify = bool(cfg.get("verify_ssl", True))
     proxy = settings.proxy if cfg.get("use_proxy") and settings.proxy else None
@@ -178,6 +183,8 @@ class Crawler:
         self._turn_lock = asyncio.Lock()
         self.done = 0
         self.slow: list[tuple[str, str]] = []
+        self.server_errors: list[tuple[str, int, str]] = []
+        self.start_refused: int | None = None  # the start URL answered 401/403/429: the server refuses the crawler  # pages that gave 5xx or no answer: (url, depth, source)
         self.shots_dir = settings.screenshots_dir / str(crawl_id)
         # options from the configuration panel (old crawls without them get the defaults)
         from .options import DEFAULTS as OPT, path_limits
@@ -531,12 +538,19 @@ class Crawler:
         db.update_crawl(self.crawl_id, phase="pages", urls_queued=len(self.seen))
         try:
             await asyncio.gather(*(self._worker() for _ in range(self.threads)))
+            if not self.cancel.is_set():
+                await self.retry_server_errors()
         finally:
             if self.renderer:
                 await self.renderer.close()
             self.checkpoint()
         if self.cancel.is_set():
             return
+        if self.start_refused:
+            self.notes.append(
+                f"La página de inicio respondió {self.start_refused}: el servidor rechaza al rastreador. Suele ser un "
+                "cortafuegos o un servicio antibots que bloquea programas que no son un navegador. Prueba a añadir la cabecera Accept-Language en las cabeceras HTTP, a bajar la "
+                "velocidad, a añadir tu IP a la lista blanca del servidor o del CDN, o a activar el renderizado JavaScript.")
         if self.cap_hit:
             self.notes.append(
                 f"Se alcanzó el tope de {self.max_urls} URLs: hay URLs sin rastrear. "
@@ -610,6 +624,11 @@ class Crawler:
                 continue
             if not (page.get("status_code") or 0) >= 500 or attempt >= self.retries:
                 break
+        status = page.get("status_code")
+        if not self.cancel.is_set() and ((status or 0) >= 500 or (status is None and page.get("error"))):
+            self.server_errors.append((url, depth, source))  # asked again at the end of the crawl
+        if url == self.start_url and status in (401, 403, 429):
+            self.start_refused = status
 
         links: list[dict] = []
         target = page.get("redirect_target")
@@ -798,7 +817,7 @@ class Crawler:
                 self.enqueue(frame, next_depth, "iframe")
         follow_targets = []
         canonical = data["canonical"]
-        if canonical and canonical != url:
+        if canonical and not same_url(canonical, url):
             if self.opt["store_canonicals"]:
                 links.append({"source_url": url, "target_url": canonical, "kind": "canonical", "internal": self.in_scope(canonical)})
             if self.cfg.get("crawl_canonicals", True) or self.opt["always_follow_canonicals"]:
@@ -987,6 +1006,26 @@ class Crawler:
 
         # At most 2 simultaneous checks: more parallel requests only measure our own queueing, not the server.
         await asyncio.gather(*(worker() for _ in range(min(self.threads, 2))))
+
+    async def retry_server_errors(self) -> None:
+        """Ask again, one at a time and with the rest of the crawl finished, every page that gave a 5xx or no answer.
+        A one-off failure (a 502 while the server was busy) is not a fault of the site: if the page answers now, the
+        good response replaces the error and the page is analysed like any other. If it still fails, the error stays."""
+        todo = list(dict.fromkeys(self.server_errors))[:MAX_RETESTS]
+        if not todo:
+            return
+        self.server_errors = []
+        await asyncio.sleep(RETRY_5XX_WAIT)  # give a struggling server a moment before asking again
+        for url, depth, source in todo:
+            if self.cancel.is_set():
+                return
+            await self.process(url, depth, source)
+        still = {u for u, _, _ in self.server_errors}
+        fixed = sum(1 for u, _, _ in todo if u not in still)
+        if self.queue and not self.cancel.is_set():  # links of the pages that now answer
+            await asyncio.gather(*(self._worker() for _ in range(self.threads)))
+        self.notes.append(f"Errores de servidor: {len(todo)} URL(s) con error 5xx o sin respuesta se pidieron otra vez al "
+                          f"final del rastreo; {fixed} respondieron bien y se guarda esa respuesta (el error era puntual).")
 
     async def retest_slow(self) -> None:
         """Measure again, one at a time and with nothing else running, every response over the threshold.

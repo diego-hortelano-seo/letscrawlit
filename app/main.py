@@ -68,8 +68,11 @@ class _StaticVersion:
 
 templates.env.globals["static_v"] = _StaticVersion()
 from . import help as ui_help  # noqa: E402
+from . import guides  # noqa: E402
 templates.env.globals["option_help"] = ui_help.OPTION_HELP
 templates.env.globals["tab_help"] = ui_help.tab
+templates.env.globals["issue_guide"] = guides.for_issue
+templates.env.globals["tab_guide"] = guides.for_tab
 
 templates.env.filters["evidence_parts"] = views.evidence_parts
 templates.env.globals["issue_total"] = lambda crawl_id: len(db.load_issues(crawl_id))  # live count (old audits are re-checked)
@@ -213,7 +216,7 @@ async def interface_language(request: Request, call_next):
     if lang not in i18n.LANGS or lang == "es" or not response.headers.get("content-type", "").startswith("text/html"):
         return response
     body = b"".join([chunk async for chunk in response.body_iterator])
-    out = i18n.translate_html(body.decode("utf-8", "replace"), lang).encode("utf-8")
+    out = guides.localize(i18n.translate_html(body.decode("utf-8", "replace"), lang), lang).encode("utf-8")
     new = Response(content=out, status_code=response.status_code)
     new.raw_headers = [(k, v) for k, v in response.raw_headers if k.lower() != b"content-length"] +                       [(b"content-length", str(len(out)).encode())]
     return new

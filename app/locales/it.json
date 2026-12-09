@@ -2561,7 +2561,7 @@
   "PDF de dos páginas para un cliente o un jefe": "PDF di due pagine per un cliente o un responsabile",
   "Descargar lo que ves": "Scarica quello che vedi",
   "Botón «Pregunta a la IA»": "Pulsante «Chiedi all'IA»",
-  "Aquí tienes lo básico para empezar. Las guías completas, con tutoriales paso a paso y cada pestaña explicada, estarán en": "Ecco le basi per iniziare. Le guide complete, con tutorial passo passo e ogni scheda spiegata, saranno su",
+  "Aquí tienes lo básico para empezar. Las guías completas, con tutoriales paso a paso y cada pestaña explicada, están en": "Ecco le basi per iniziare. Le guide complete, con tutorial passo passo e ogni scheda spiegata, sono su",
   "(próximamente).": "(prossimamente).",
   "Tu primera auditoría": "Il tuo primo audit",
   "Escribe arriba la dirección de la web.": "Scrivi in alto l'indirizzo del sito.",
@@ -2672,7 +2672,12 @@
   "Revisa y exporta.": "Rivedi ed esporta.",
   "Cada propuesta sale aquí al lado de la actual; haz clic en una fila para copiarla.": "Ogni proposta compare qui accanto a quella attuale; fai clic su una riga per copiarla.",
   "El proveedor pide ir más despacio (límite de su plan): sigue solo, una página cada vez.": "Il fornitore chiede di rallentare (limite del suo piano): continua da solo, una pagina alla volta.",
-  "La respuesta llegó cortada y faltan los datos estructurados: vuelve a generarla.": "La risposta è arrivata troncata e mancano i dati strutturati: generala di nuovo."
+  "La respuesta llegó cortada y faltan los datos estructurados: vuelve a generarla.": "La risposta è arrivata troncata e mancano i dati strutturati: generala di nuovo.",
+  "Navidad": "Natale",
+  "Nieve y gorro navideño hasta el 6 de enero": "Neve e cappello di Natale fino al 6 gennaio",
+  "Leer la guía completa en letscrawlit.com": "Leggi la guida completa su letscrawlit.com",
+  "Leer la guía completa": "Leggi la guida completa",
+  "Guías en letscrawlit.com": "Guide su letscrawlit.com"
  },
  "patterns": {
   "^Ordenar por (.+)$": "Ordina per {t1}",
@@ -2729,6 +2734,8 @@
   "^Por defecto: (\\S+)$": "Predefinito: {1}",
   "^Se alcanzó el tope de (\\d+) URLs: hay URLs sin rastrear\\. Los candidatos huérfanos y los duplicados pueden estar incompletos\\.$": "È stato raggiunto il limite di {1} URL: ci sono URL non scansionati. Le possibili pagine orfane e i duplicati potrebbero essere incompleti.",
   "^Solo se comprobaron (\\d+) de (\\d+) (.+) \\(tope\\)\\.$": "Sono stati verificati solo {1} su {2} {t3} (limite).",
+  "^Errores de servidor: (\\d+) URL\\(s\\) con error 5xx o sin respuesta se pidieron otra vez al final del rastreo; (\\d+) respondieron bien y se guarda esa respuesta \\(el error era puntual\\)\\.$": "Errori del server: {1} URL con errore 5xx o senza risposta sono state richieste di nuovo alla fine della scansione; {2} hanno risposto bene e si conserva quella risposta (l'errore era occasionale).",
+  "^La página de inicio respondió (\\d+): el servidor rechaza al rastreador\\. Suele ser un cortafuegos o un servicio antibots que bloquea programas que no son un navegador\\. Prueba a añadir la cabecera Accept-Language en las cabeceras HTTP, a bajar la velocidad, a añadir tu IP a la lista blanca del servidor o del CDN, o a activar el renderizado JavaScript\\.$": "La home page ha risposto {1}: il server rifiuta il crawler. Di solito è un firewall o un servizio anti-bot che blocca i programmi che non sono un browser. Prova ad aggiungere l'intestazione Accept-Language nelle intestazioni HTTP, a ridurre la velocità, ad aggiungere il tuo IP alla lista bianca del server o della CDN, o ad attivare il rendering JavaScript.",
   "^Tiempos de respuesta: (\\d+) URL\\(s\\) de más de (\\d+) ms medidas otras dos veces en solitario; se guarda la mediana de las tres \\(en (\\d+) bajó: la primera era ruido del rastreo\\)\\.$": "Tempi di risposta: {1} URL oltre {2} ms misurati altre due volte da soli; si tiene la mediana delle tre (in {3} è scesa: la prima era rumore della scansione).",
   "^Tiempos de respuesta: (\\d+) medición\\(es\\) de más de (\\d+) ms repetidas en solitario; en (\\d+) se conservó la segunda, más rápida \\(la primera era ruido del rastreo\\)\\.$": "Tempi di risposta: {1} misurazioni oltre {2} ms ripetute da sole; in {3} si è tenuta la seconda, più veloce (la prima era rumore della scansione).",
   "^Renderizado JavaScript activo \\(([^)]+)\\)\\.(?: Scripts de terceros bloqueados: (\\d+) dominios\\.)?(?: Descubrimiento de enlaces por clic: hasta (\\d+) clics por página, sin enviar formularios ni peticiones POST\\.)?$": "Rendering JavaScript attivo ({1}).{2? Script di terze parti bloccati: }{2}{2? domini.}{3? Scoperta di link con clic: fino a }{3}{3? clic per pagina, senza inviare moduli né richieste POST.}",

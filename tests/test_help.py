@@ -7,7 +7,7 @@ from app import help as H
 from app.main import app
 
 NOT_OPTIONS = {"url", "urls", "file", "cfg_panel", "preset", "pick_url", "urls_file", "words", "robots_test_urls",
-               "accent", "main", "second", "back"}  # free text inputs, theme colours and internal fields
+               "accent", "main", "second", "xmas", "back"}  # free text inputs, theme colours and internal fields
 
 
 def test_every_option_and_tab_has_help():

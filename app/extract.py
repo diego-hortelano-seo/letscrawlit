@@ -68,8 +68,10 @@ BOILERPLATE_ROLES = ["navigation", "banner", "contentinfo", "complementary"]
 
 # Headings that belong to the site's frame, not to the page: menus, footers, sidebars and widgets such as the cart
 # drawer («Tu carrito (artículos: 0)»), pop-ups or cookie banners. Repeated on every page, they are left out of H1/H2.
+# Not «widget»: page builders wrap every block in one (HubSpot «hs_cos_wrapper_widget», Elementor
+# «elementor-widget-heading»), so it would hide the real H1 of the page.
 _WIDGET = re.compile(r"(^|[\s_-])(cart|carrito|minicart|mini-cart|basket|cesta|offcanvas|off-canvas|drawer|modal|popup|"
-                     r"cookie|newsletter|widget|sidebar|menu)([\s_-]|$)", re.I)
+                     r"cookie|newsletter|sidebar|menu)([\s_-]|$)", re.I)
 _FRAME_TAGS = {"nav", "footer", "aside"}
 _FRAME_ROLES = {"navigation", "contentinfo", "complementary", "dialog"}
 
@@ -115,19 +117,26 @@ def text_language(text: str) -> str | None:
     return lang if n >= 0.12 * len(words) and n >= 2 * second else None
 
 
+ARTICLE_SHARE = 0.5  # the <article>s must hold at least half the words of the body without its frame
+
+
 def content_text(soup: BeautifulSoup) -> tuple[str, str]:
     """Main content only (the usual "content area" convention): <main>, else <article>, else the body without
     nav/header/footer/aside (and their ARIA roles). Call after scripts/styles are removed. Mutates nothing it returns."""
     mains = soup.find_all("main") or soup.find_all(attrs={"role": "main"})
     if mains:
         return _clean(" ".join(m.get_text(" ") for m in mains)), "main"
-    articles = soup.find_all("article")
-    if articles:
-        return _clean(" ".join(a.get_text(" ") for a in articles)), "article"
     body = soup.body or soup
+    # <article> only when it holds most of the page's text: many themes use it for teaser cards («related posts»,
+    # «latest news») that are the same on every page, and comparing those made different pages look identical.
+    articles = [a for a in body.find_all("article") if not _in_frame(a)]
+    art_text = _clean(" ".join(a.get_text(" ") for a in articles)) if articles else ""
     for el in body.find_all(BOILERPLATE) + body.find_all(attrs={"role": BOILERPLATE_ROLES}):
         el.decompose()
-    return _clean(body.get_text(" ")), "body sin nav/header/footer/aside"
+    body_text = _clean(body.get_text(" "))
+    if art_text and len(art_text.split()) >= ARTICLE_SHARE * len(body_text.split()):
+        return art_text, "article"
+    return body_text, "body sin nav/header/footer/aside"
 
 
 def _srcset(value: str | None) -> list[str]:

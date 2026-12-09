@@ -2561,7 +2561,7 @@
   "PDF de dos páginas para un cliente o un jefe": "Zweiseitiges PDF für Kunden oder Vorgesetzte",
   "Descargar lo que ves": "Herunterladen, was Sie sehen",
   "Botón «Pregunta a la IA»": "Schaltfläche «KI fragen»",
-  "Aquí tienes lo básico para empezar. Las guías completas, con tutoriales paso a paso y cada pestaña explicada, estarán en": "Hier finden Sie das Wichtigste für den Einstieg. Die vollständigen Anleitungen mit Schritt-für-Schritt-Tutorials und Erklärungen zu jedem Tab gibt es auf",
+  "Aquí tienes lo básico para empezar. Las guías completas, con tutoriales paso a paso y cada pestaña explicada, están en": "Hier finden Sie das Wichtigste für den Einstieg. Die vollständigen Anleitungen mit Schritt-für-Schritt-Tutorials und Erklärungen zu jedem Tab gibt es auf",
   "(próximamente).": "(demnächst).",
   "Tu primera auditoría": "Ihr erstes Audit",
   "Escribe arriba la dirección de la web.": "Geben Sie oben die Adresse der Website ein.",
@@ -2672,7 +2672,12 @@
   "Revisa y exporta.": "Prüfen und exportieren.",
   "Cada propuesta sale aquí al lado de la actual; haz clic en una fila para copiarla.": "Jeder Vorschlag erscheint hier neben dem aktuellen; klicke auf eine Zeile, um ihn zu kopieren.",
   "El proveedor pide ir más despacio (límite de su plan): sigue solo, una página cada vez.": "Der Anbieter bittet um langsameres Tempo (Limit seines Tarifs): es geht von selbst weiter, eine Seite nach der anderen.",
-  "La respuesta llegó cortada y faltan los datos estructurados: vuelve a generarla.": "Die Antwort kam abgeschnitten an und die strukturierten Daten fehlen: erzeuge sie neu."
+  "La respuesta llegó cortada y faltan los datos estructurados: vuelve a generarla.": "Die Antwort kam abgeschnitten an und die strukturierten Daten fehlen: erzeuge sie neu.",
+  "Navidad": "Weihnachten",
+  "Nieve y gorro navideño hasta el 6 de enero": "Schnee und Weihnachtsmütze bis zum 6. Januar",
+  "Leer la guía completa en letscrawlit.com": "Die vollständige Anleitung auf letscrawlit.com lesen",
+  "Leer la guía completa": "Vollständige Anleitung lesen",
+  "Guías en letscrawlit.com": "Anleitungen auf letscrawlit.com"
  },
  "patterns": {
   "^Ordenar por (.+)$": "Sortieren nach {t1}",
@@ -2729,6 +2734,8 @@
   "^Por defecto: (\\S+)$": "Standard: {1}",
   "^Se alcanzó el tope de (\\d+) URLs: hay URLs sin rastrear\\. Los candidatos huérfanos y los duplicados pueden estar incompletos\\.$": "Das Limit von {1} URLs wurde erreicht: Einige URLs wurden nicht gecrawlt. Mögliche verwaiste Seiten und Duplikate können unvollständig sein.",
   "^Solo se comprobaron (\\d+) de (\\d+) (.+) \\(tope\\)\\.$": "Nur {1} von {2} {t3} wurden geprüft (Limit).",
+  "^Errores de servidor: (\\d+) URL\\(s\\) con error 5xx o sin respuesta se pidieron otra vez al final del rastreo; (\\d+) respondieron bien y se guarda esa respuesta \\(el error era puntual\\)\\.$": "Serverfehler: {1} URL(s) mit 5xx-Fehler oder ohne Antwort wurden am Ende des Crawls erneut abgerufen; {2} haben korrekt geantwortet, und diese Antwort wird gespeichert (der Fehler war einmalig).",
+  "^La página de inicio respondió (\\d+): el servidor rechaza al rastreador\\. Suele ser un cortafuegos o un servicio antibots que bloquea programas que no son un navegador\\. Prueba a añadir la cabecera Accept-Language en las cabeceras HTTP, a bajar la velocidad, a añadir tu IP a la lista blanca del servidor o del CDN, o a activar el renderizado JavaScript\\.$": "Die Startseite antwortete mit {1}: Der Server lehnt den Crawler ab. Meist ist das eine Firewall oder ein Anti-Bot-Dienst, der Programme blockiert, die kein Browser sind. Fügen Sie den Header Accept-Language in den HTTP-Headern hinzu, verringern Sie die Geschwindigkeit, setzen Sie Ihre IP auf die Allowlist des Servers oder CDN oder aktivieren Sie das JavaScript-Rendering.",
   "^Tiempos de respuesta: (\\d+) URL\\(s\\) de más de (\\d+) ms medidas otras dos veces en solitario; se guarda la mediana de las tres \\(en (\\d+) bajó: la primera era ruido del rastreo\\)\\.$": "Antwortzeiten: {1} URL(s) über {2} ms wurden zweimal allein nachgemessen; der Median der drei wird behalten (bei {3} sank er: die erste war Crawl-Rauschen).",
   "^Tiempos de respuesta: (\\d+) medición\\(es\\) de más de (\\d+) ms repetidas en solitario; en (\\d+) se conservó la segunda, más rápida \\(la primera era ruido del rastreo\\)\\.$": "Antwortzeiten: {1} Messung(en) über {2} ms allein wiederholt; bei {3} wurde die zweite, schnellere behalten (die erste war Crawl-Rauschen).",
   "^Renderizado JavaScript activo \\(([^)]+)\\)\\.(?: Scripts de terceros bloqueados: (\\d+) dominios\\.)?(?: Descubrimiento de enlaces por clic: hasta (\\d+) clics por página, sin enviar formularios ni peticiones POST\\.)?$": "JavaScript-Rendern aktiv ({1}).{2? Blockierte Drittanbieter-Skripte: }{2}{2? Domains.}{3? Linkfindung per Klick: bis zu }{3}{3? Klicks pro Seite, ohne Formulare oder POST-Anfragen zu senden.}",

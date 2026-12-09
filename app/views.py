@@ -18,7 +18,7 @@ import re
 from . import db, dictionary
 from .analysis import compute_indexability, is_html, page_noindex, url_problems
 from .extract import NON_DESCRIPTIVE, is_nofollow, is_noindex, robots_tokens
-from .urlutil import site_key
+from .urlutil import same_url, site_key
 
 # --- pixel widths (Arial, units per 1000 em; approximation of what Google truncates) ---------
 _W = {**{c: 556 for c in "abdeghnopqu0123456789"}, **{c: 500 for c in "ckszvxyJ"}, **{c: 222 for c in "ijl"},
@@ -397,7 +397,7 @@ def build_rows(pages: list[dict], links: list[dict], images: list[dict], externa
     if options.get("respect_noindex"):
         hide |= {r["url"] for r in rows if r["html200"] and page_noindex(r)}
     if options.get("respect_canonicals"):
-        hide |= {r["url"] for r in rows if r.get("canonical") and r["canonical"] != r["url"]}
+        hide |= {r["url"] for r in rows if r.get("canonical") and not same_url(r["canonical"], r["url"])}
     if options.get("show_blocked_internal") is False:
         hide |= {r["url"] for r in rows if r.get("blocked_by_robots")}
     if options.get("respect_next_prev"):
@@ -673,12 +673,12 @@ STATIC_TABS: list[Tab] = [
         [ADDR, ("canonical", "Elemento de enlace canónico 1"), ("rendered_canonical", "Canonical renderizado"),
          ("canonical_status", "Código del canonical"), IDX, IDXR],
         [("present", "Contiene canonical", lambda r: bool(r.get("canonical"))),
-         ("self", "Autorreferenciado", lambda r: r.get("canonical") == r["url"]),
-         ("canonicalised", "Canonicalizado", lambda r: bool(r.get("canonical")) and r["canonical"] != r["url"]),
+         ("self", "Autorreferenciado", lambda r: same_url(r.get("canonical"), r["url"])),
+         ("canonicalised", "Canonicalizado", lambda r: bool(r.get("canonical")) and not same_url(r["canonical"], r["url"])),
          ("missing", "Falta", lambda r: not r.get("canonical")),
          ("multiple", "Múltiple", lambda r: (r.get("canonical_count") or 0) > 1),
          ("non200", "URL canónica no indexable", lambda r: r["canonical_status"] not in (None, 200)),
-         ("js_changed", "Cambiado por JavaScript", lambda r: bool(r.get("rendered_canonical")) and r["rendered_canonical"] != r.get("canonical"))],
+         ("js_changed", "Cambiado por JavaScript", lambda r: bool(r.get("rendered_canonical")) and not same_url(r["rendered_canonical"], r.get("canonical")))],
         base=_html),
     Tab("pagination", "Paginación", "pages",
         [ADDR, ("next", "rel=next"), ("prev", "rel=prev"), ("next_status", "Código next"), ("prev_status", "Código prev"), IDX],
@@ -723,7 +723,7 @@ STATIC_TABS: list[Tab] = [
          ("js_click_target", "Páginas descubiertas solo por clic", lambda r: r.get("js_click_in", 0) > 0 and r["inlinks"] == 0),
          ("blocked", "Con scripts de terceros bloqueados", lambda r: r.get("blocked_requests", 0) > 0),
          ("title", "Título cambiado por JS", lambda r: bool(r.get("rendered_title")) and r["title"] and r["rendered_title"].strip() != r["title"]),
-         ("canonical", "Canonical cambiado por JS", lambda r: bool(r.get("rendered_canonical")) and r["rendered_canonical"] != r.get("canonical")),
+         ("canonical", "Canonical cambiado por JS", lambda r: bool(r.get("rendered_canonical")) and not same_url(r["rendered_canonical"], r.get("canonical"))),
          ("robots", "Noindex cambiado por JS", lambda r: bool(r.get("rendered")) and is_noindex(r.get("meta_robots")) != is_noindex(r.get("rendered_robots"))),
          ("error", "Error de renderizado", lambda r: bool(r.get("render_error"))),
          ("not_rendered", "Sin renderizar", lambda r: not r.get("rendered"))],

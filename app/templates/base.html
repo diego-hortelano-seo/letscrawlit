@@ -20,6 +20,7 @@
   <header class="top"><div class="in">
     <a class="brand" href="/"><img class="brand-logo" src="/static/logo-oscuro.svg" alt="LetsCrawlit" width="125" height="26"></a><small class="byline">by <a href="https://diegohortelano.com/" target="_blank" rel="noopener">Diego Hortelano</a> · <a href="https://www.linkedin.com/in/diego-hortelano-hidalgo/" target="_blank" rel="noopener">LinkedIn</a></small>
     {% set here = request.url.path if request is defined and request else "" %}<nav class="topnav"><a href="/">Auditorías</a><a href="/compare" {% if here.startswith("/compare") %}aria-current="page"{% endif %}>Comparar</a><a href="/trends" {% if here.startswith("/trends") %}aria-current="page"{% endif %}>Tendencias</a><a href="/manual" {% if here.startswith("/manual") %}aria-current="page"{% endif %}>Manual</a></nav><span class="top-spacer"></span>
+    <button type="button" class="xmas-toggle" data-xmas-toggle aria-pressed="true" hidden title="Nieve y gorro navideño hasta el 6 de enero">Navidad</button>
     {% include "_lang.html" %}
     <details class="theme-menu">
       <summary title="Colores y modo claro u oscuro" aria-label="Apariencia">Apariencia</summary>

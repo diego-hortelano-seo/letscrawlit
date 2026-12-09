@@ -9,10 +9,17 @@ from typing import Iterable
 from urllib.parse import unquote, urlsplit
 
 from .extract import NON_DESCRIPTIVE, is_noindex
-from .urlutil import same_site
+from .urlutil import same_site, same_url
 
 SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
 SEVERITY_LABEL = {"critical": "Crítico", "high": "Alto", "medium": "Medio", "low": "Bajo", "info": "Info"}
+
+
+def is_tracking_redirect(url: str) -> bool:
+    """Click-tracking links that redirect on purpose, such as HubSpot CTA buttons (/cs/c/?cta_guid=…): the tool
+    that makes them needs the redirect, so «link to a redirect» is not a fault the site can fix by changing the link."""
+    parts = urlsplit(url)
+    return parts.path.rstrip("/") in ("/cs/c", "/hs/cta/cs/c") or "cta_guid=" in parts.query
 
 # code: (severity, title, why it matters, concrete remediation)
 CATALOG: dict[str, tuple[str, str, str, str]] = {
@@ -365,7 +372,7 @@ def compute_indexability(page: dict) -> tuple[bool, str]:
     if page_noindex(page):
         return False, "noindex"
     canonical = page.get("canonical")
-    if canonical and canonical != page.get("url"):
+    if canonical and not same_url(canonical, page.get("url")):
         return False, "Canonicalizada"
     return True, "Indexable"
 
@@ -418,6 +425,7 @@ def analyze(pages: list[dict], links: list[dict], images: list[dict] | None = No
     near_dups = near_dups or {}
     sitemap = set(sitemap_urls)
     by_url = {p["url"]: p for p in pages}
+    by_unquoted = {unquote(u): u for u in by_url}  # canonicals written unencoded still find their page
     for p in pages:
         p["_indexable"], p["_reason"] = compute_indexability(p)
 
@@ -460,7 +468,7 @@ def analyze(pages: list[dict], links: list[dict], images: list[dict] | None = No
         if not is_redirect(p):
             continue
         url = p["url"]
-        if inbound.get(url):
+        if inbound.get(url) and not is_tracking_redirect(url):
             add("link_to_redirect", url, f"HTTP {p['status_code']} → {p['redirect_target']}. {sources(url)}")
         if url in redirect_targets:
             continue  # report chains once, from their first URL
@@ -603,7 +611,7 @@ def analyze(pages: list[dict], links: list[dict], images: list[dict] | None = No
             add("non200_in_sitemap", u, f"El sitemap la incluye y responde {p.get('status_code') or 'sin respuesta'}{extra}")
         elif page_noindex(p):
             add("noindex_in_sitemap", u, f"Directiva robots: {p.get('meta_robots') or p.get('x_robots') or p.get('rendered_robots')}")
-        elif p.get("canonical") and p["canonical"] != u:
+        elif p.get("canonical") and not same_url(p["canonical"], u):
             add("canonicalised_in_sitemap", u, f"Canonical → {p['canonical']}")
         if p["_indexable"] and u != start_url and not inbound.get(u):
             add("orphan_candidate", u, "Aparece en el sitemap pero ninguna página rastreada la enlaza")
@@ -614,12 +622,12 @@ def analyze(pages: list[dict], links: list[dict], images: list[dict] | None = No
         canonical = p.get("canonical")
         if (p.get("canonical_count") or 0) > 1:
             add("multiple_canonicals", url, f"{p['canonical_count']} URLs canonical distintas en el HTML")
-        if canonical and canonical != url:
+        if canonical and not same_url(canonical, url):
             if page_noindex(p):
                 add("canonical_noindex_conflict", url, f"noindex + canonical → {canonical}")
             if not same_site(canonical, url):
                 add("canonical_cross_domain", url, f"Canonical → {canonical}")
-            target = by_url.get(canonical)
+            target = by_url.get(canonical) or by_url.get(by_unquoted.get(unquote(canonical), ""))
             if target:
                 if target.get("blocked_by_robots"):
                     add("canonical_blocked", url, f"Canonical → {canonical} (bloqueada por robots.txt)")
@@ -627,7 +635,7 @@ def analyze(pages: list[dict], links: list[dict], images: list[dict] | None = No
                     add("canonical_to_non200", url, f"Canonical → {canonical} (responde {target.get('status_code') or 'sin respuesta'})")
                 elif page_noindex(target):
                     add("canonical_to_noindex", url, f"Canonical → {canonical}, que tiene noindex")
-                elif target.get("canonical") and target["canonical"] != canonical:
+                elif target.get("canonical") and not same_url(target["canonical"], canonical):
                     add("canonical_chain", url, f"{url} → {canonical} → {target['canonical']}")
         elif not canonical and p["_indexable"]:
             add("missing_canonical", url, "No hay <link rel=\"canonical\">")
@@ -641,7 +649,7 @@ def analyze(pages: list[dict], links: list[dict], images: list[dict] | None = No
                 add("rendered_robots_conflict", url,
                     f"HTML: «{p.get('meta_robots') or '(ninguna)'}» / renderizado: «{p.get('rendered_robots') or '(ninguna)'}»")
             rc = p.get("rendered_canonical")
-            if rc and rc != canonical:
+            if rc and not same_url(rc, canonical):
                 add("rendered_canonical_conflict", url, f"HTML: {canonical or '(ninguno)'} / renderizado: {rc}")
             rt = (p.get("rendered_title") or "").strip()
             if rt and (p.get("title") or "").strip() and rt != (p.get("title") or "").strip():
